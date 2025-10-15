@@ -1,153 +1,59 @@
-# @specy/liquid-glass-react
+# Liquid Glass Nuxt 4 Demo
 
-![liquid glass react](https://raw.githubusercontent.com/Specy/liquid-glass/refs/heads/main/public/liquid-glass.jpg)
+This repository contains a Nuxt 4 single page experience that showcases the custom `LiquidGlass` WebGL renderer located in [`packages/liquid-glass`](packages/liquid-glass). The demo renders a glassmorphic hero section and floating controls using Three.js, html2canvas and a shared paint cache.
+
+![Liquid glass hero](public/liquid-glass.jpg)
+
+## Getting started
+
+> **Prerequisites:** Node.js 18.20+ or 20.11+ is recommended to run Nuxt 4 and the bundler toolchain.
+
+Install the dependencies:
 
 ```bash
-npm install @specy/liquid-glass-react
+npm install
 ```
 
-## Basic Usage
-Initialization is expensive, try to minimize re-renders and unnecessary unmouts.
+Start the Nuxt development server with hot module replacement:
 
-```tsx
-import React, { useMemo } from 'react';
-import { LiquidGlass } from '@specy/liquid-glass-react';
-
-function App() {
-  // ⚠️ IMPORTANT: Memoize the glassStyle object to prevent unnecessary re-renders
-  const glassStyle = useMemo(() => ({
-    depth: 0.5,
-    segments: 32,
-    radius: 0.2,
-    roughness: 0.1,
-    transmission: 1,
-    reflectivity: 0.5,
-    ior: 1.5,
-    dispersion: 0.1,
-    thickness: 0.5
-  }), []);
-
-  return (
-    <LiquidGlass
-      glassStyle={glassStyle}
-      wrapperStyle={{
-        position: 'fixed',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        width: 'fit-content',\
-        margin: '0 auto',
-      }}
-      style={`padding: 1rem;`}
-    >
-      <div>
-        <h1>Hello World!</h1>
-        <p>This content is rendered inside the liquid glass effect.</p>
-      </div>
-    </LiquidGlass>
-  );
-}
+```bash
+npm run dev
 ```
 
-## Advanced Usage with Ref
+The application will be available at `http://localhost:3000` by default.
 
-```tsx
-import React, { useRef, useMemo, useCallback } from 'react';
-import { LiquidGlass, type LiquidGlassRef } from '@specy/liquid-glass-react';
+### Production build
 
-function AdvancedExample() {
-  const glassRef = useRef<LiquidGlassRef>(null);
+To generate an optimized production build:
 
-  // ⚠️ IMPORTANT: Memoize all objects and callbacks
-  const glassStyle = useMemo(() => ({
-    depth: 0.8,
-    segments: 64,
-    radius: 0.3,
-    transmission: 0.95,
-    roughness: 0.05
-  }), []);
-
-  const onReady = useCallback((instance) => {
-    console.log('LiquidGlass instance ready:', instance);
-  }, []);
-
-  const handleUpdateScreenshot = useCallback(async () => {
-    await glassRef.current?.updateScreenshot();
-  }, []);
-
-  const handleUpdateStyle = useCallback(() => {
-    glassRef.current?.updateGlassStyle({
-      depth: Math.random(),
-      transmission: 0.8 + Math.random() * 0.2
-    });
-  }, []);
-
-  return (
-    <div>
-      <LiquidGlass
-        ref={glassRef}
-        glassStyle={glassStyle}
-        onReady={onReady}
-      >
-        <div style={{ padding: '30px' }}>
-          <h2>Interactive Glass Effect</h2>
-          <button onClick={handleUpdateScreenshot}>
-            Update Screenshot
-          </button>
-          <button onClick={handleUpdateStyle}>
-            Randomize Style
-          </button>
-        </div>
-      </LiquidGlass>
-    </div>
-  );
-}
+```bash
+npm run build
 ```
 
-## Props
+Preview the production build locally:
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `style` | `string` | `''` | Custom CSS styles to apply to the glass container |
-| `wrapperStyle` | `React.CSSProperties` | `{}` | React CSS properties to apply to the wrapper div |
-| `glassStyle` | `GlassStyle` | `{}` | Glass material properties (see GlassStyle interface) |
-| `children` | `React.ReactNode` | `undefined` | Content to render inside the glass container |
-| `onReady` | `(instance: LiquidGlass) => void` | `undefined` | Callback when the liquid glass instance is ready |
-| `targetElement` | `HTMLElement` | `document.body` | The target element to capture for the glass background effect |
-
-## GlassStyle Interface
-
-```tsx
-interface GlassStyle {
-  depth?: number;        // Depth of the glass effect (0-1)
-  segments?: number;     // Number of geometry segments for smoothness
-  radius?: number;       // Border radius (0-1)
-  tint?: number | null;  // Color tint (hex number or null)
-  roughness?: number;    // Surface roughness (0-1)
-  transmission?: number; // Light transmission (0-1)
-  reflectivity?: number; // Surface reflectivity (0-1)
-  ior?: number;         // Index of refraction
-  dispersion?: number;   // Chromatic dispersion effect
-  thickness?: number;   // Glass thickness
-}
+```bash
+npm run preview
 ```
 
-## Ref Methods
+Generate a static version of the site:
 
-The component exposes several methods through the ref:
-
-```tsx
-interface LiquidGlassRef {
-  getInstance(): LiquidGlass | null;
-  updateScreenshot(): Promise<void>;
-  forceUpdate(): Promise<void>;
-  updateGlassStyle(style: Partial<GlassStyle>): void;
-  getGlassStyle(): Required<GlassStyle> | null;
-  getElement(): HTMLElement | null;
-  getContent(): HTMLDivElement | null;
-}
+```bash
+npm run generate
 ```
 
-## Contributing
+## Project structure
 
-Issues and pull requests are welcome at the [main repository](https://github.com/Specy/liquid-glass).
+- `app.vue` – global app shell and metadata registration.
+- `pages/index.vue` – the Nuxt page that wires up the liquid glass hero demo on the client.
+- `assets/css/main.css` – Tailwind layer directives and custom design tokens used across the page.
+- `nuxt.config.ts` – Nuxt 4 configuration, Tailwind module setup, fonts and alias for the shared renderer package.
+- `packages/liquid-glass` – source for the WebGL liquid glass renderer that powers the demo.
+
+## Tailwind CSS
+
+Tailwind CSS is integrated via `@nuxtjs/tailwindcss`. Utility classes can be used inside Vue components, while custom effects and animations live in `assets/css/main.css`.
+
+## License
+
+Licensed under the [MIT License](LICENSE).
